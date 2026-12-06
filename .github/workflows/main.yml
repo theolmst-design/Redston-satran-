@@ -15,12 +15,14 @@ jobs:
       - name: Build
         shell: bash
         run: |
-          echo "== Repo dosyaları =="
-          find . -maxdepth 3 -not -path './.git*' | head -n 60
+          mkdir -p proje
+          unzip -q -o redstone-satranc.zip -d proje
+          echo "== Zip içeriği =="
+          find proje -maxdepth 3 | head -n 40
 
-          SETTINGS=$(find . -maxdepth 3 \( -name settings.gradle -o -name settings.gradle.kts \) | head -n1)
+          SETTINGS=$(find proje -maxdepth 5 \( -name settings.gradle -o -name settings.gradle.kts \) | head -n1)
           if [ -z "$SETTINGS" ]; then
-            echo "HATA: Repoda settings.gradle / settings.gradle.kts yok. Bu bir Gradle projesi değil." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "HATA: Zip içinde settings.gradle yok. Bu bir Android Studio projesi değil." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
           cd "$(dirname "$SETTINGS")"
@@ -54,7 +56,7 @@ jobs:
         if: success()
         with:
           name: redstone-satranc-apk
-          path: "**/build/outputs/apk/debug/*.apk"
+          path: "proje/**/build/outputs/apk/debug/*.apk"
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v4
